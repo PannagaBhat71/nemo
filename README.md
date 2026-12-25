@@ -4,18 +4,19 @@ Nemo is a campus lost-and-found web application for university and college stude
 
 ## Features
 
-- **Report lost or found items (`/report`):** Submit an item's type (`Lost` or `Found`), category, place, date, description, and private contact info. After submitting, you receive a one-time **secret code**.
-- **Search and filter (`/`):** Search open items by keyword and filter by type (`Lost and found`, `Lost`, `Found`) or category (`Electronics`, `ID and cards`, `Keys`, `Books and notes`, `Bags`, `Clothing`, `Other`).
-- **Automatic match suggestions (`/items/<id>`):** Each item page suggests potential matching opposite-type items based on category and keywords.
-- **Private contact & claim messages:** Reporter phone/email is never shown publicly (only visible to the admin). Anyone can leave a claim message on an item page; the reporter uses their **secret code** to read messages and mark the item as returned.
-- **Admin dashboard (`/admin`):** Protected by `ADMIN_PIN` to view all items and claim counts, delete listings, or export data as CSV (`/admin/export.csv`).
-- **Public JSON endpoint (`/api/items`):** Returns open items in JSON format with public fields only.
+- **Report lost or found items:** Fill out a short form on `/report` with what happened (`Lost` or `Found`), category, place, date, description, and your phone or email.
+- **Secret code to check your inbox:** After you report an item, Nemo gives you a one-time **secret code**. Keep this code safe—you need to enter it on the item's page to open your inbox, read messages sent to you, and mark the item as returned.
+- **Send messages without showing contact info:** Anyone who finds or recognizes an item can send a message on the item's page. Your phone or email is never shown on the website (only the admin can see it).
+- **Search and filter items:** On the home page (`/`), search by keyword and filter by type (`Lost and found`, `Lost`, or `Found`) or category (`Electronics`, `ID and cards`, `Keys`, `Books and notes`, `Bags`, `Clothing`, `Other`).
+- **Possible matches:** Each item page automatically suggests similar opposite-type items (for example, a matching found item on a lost item's page).
+- **Admin dashboard (`/admin`):** Protected by an admin PIN so staff can view all items, see how many messages each item has, delete posts, or download a CSV file (`/admin/export.csv`).
+- **JSON item feed (`/api/items`):** Lets other tools read open items in JSON format without any private contact details or secret codes.
 
 ## Setup
 
 ### Prerequisites (on a fresh laptop)
 
-- **Python 3.10+** (during Windows installation, check **"Add Python to PATH"**)
+- **Python 3.10+** (on Windows, check **"Add Python to PATH"** during install)
 - **Git**
 
 ### Installation Steps
@@ -43,7 +44,7 @@ Nemo is a campus lost-and-found web application for university and college stude
    pip install -r requirements.txt
    ```
 
-4. **Configure environment variables:**
+4. **Create your `.env` settings file:**
    - Windows (PowerShell):
      ```powershell
      Copy-Item .env.example .env
@@ -54,11 +55,11 @@ Nemo is a campus lost-and-found web application for university and college stude
      ```
    Open `.env` and set your own `SECRET_KEY` and `ADMIN_PIN`.
 
-5. **Initialize the SQLite database:**
+5. **Create the database:**
    ```bash
    python setup_db.py --sample
    ```
-   *(Use `python setup_db.py` without `--sample` to start with an empty database.)*
+   *(Run `python setup_db.py` without `--sample` if you want an empty database.)*
 
 6. **Start the server:**
    ```bash
@@ -70,14 +71,14 @@ Nemo is a campus lost-and-found web application for university and college stude
 
 ## Settings
 
-Configured in `.env` (see `.env.example`). If `SECRET_KEY` or `ADMIN_PIN` is missing, `run.py` will not start.
+All settings live in your `.env` file (copied from `.env.example`). If `SECRET_KEY` or `ADMIN_PIN` is missing, `run.py` will not start.
 
-| Variable | Required | Default | Description |
+| Setting | Required | Default | What it does |
 |---|---|---|---|
-| `SECRET_KEY` | Yes | — | Secret key used by Flask (`app/__init__.py`) to sign session cookies and flash messages. |
-| `ADMIN_PIN` | Yes | — | PIN checked at `/admin/login` (`app/admin.py`) to access `/admin` and CSV export. |
-| `PORT` | No | `5050` | Local port on `127.0.0.1` that `run.py` listens on. |
-| `HIDE_AFTER_DAYS` | No | `30` | Days an unreturned item stays visible in public listings, `/api/items`, and match suggestions (`app/items.py`). |
+| `SECRET_KEY` | Yes | — | Keeps browser login cookies and status messages secure and tamper-proof. Set this to any long random text. |
+| `ADMIN_PIN` | Yes | — | The PIN you enter at `/admin/login` to open the admin dashboard and download the CSV report. |
+| `PORT` | No | `5050` | The port number the website runs on (for example, `5050` opens at `http://127.0.0.1:5050`). |
+| `HIDE_AFTER_DAYS` | No | `30` | How many days an unreturned item stays visible on the home page. Older items are hidden from public view after this many days. |
 
 ## Project Structure
 
@@ -86,34 +87,47 @@ nemo/
 ├── app/
 │   ├── static/
 │   │   └── style.css          # Stylesheet
-│   ├── templates/             # Jinja2 HTML templates
-│   ├── __init__.py            # Flask app factory and config
-│   ├── admin.py               # Admin routes (login, list, delete, CSV export)
-│   ├── db.py                  # SQLite connection and item helpers
-│   ├── items.py               # Public routes, claims, secret-code management, /api/items
-│   ├── matcher.py             # Lost/found matching logic
-│   └── schema.sql             # SQLite database schema
+│   ├── templates/             # HTML pages
+│   ├── __init__.py            # App setup and configuration
+│   ├── admin.py               # Admin login, dashboard, delete, and CSV export
+│   ├── db.py                  # SQLite database helpers
+│   ├── items.py               # Public pages, inbox messages, and /api/items
+│   ├── matcher.py             # Finds possible matching lost/found items
+│   └── schema.sql             # Database table definitions
 ├── data/
 │   └── sample_items.csv       # Sample items loaded by setup_db.py --sample
 ├── docs/
 │   └── screenshots/           # App screenshots
 ├── tests/
 │   └── test_app.py            # Automated tests
-├── .env.example               # Example environment configuration
-├── .gitignore                 # Git ignore rules
-├── LICENSE                    # Project license
-├── requirements.txt           # Python dependencies (Flask, python-dotenv)
-├── run.py                     # Server entry point
-└── setup_db.py                # Database setup and sample data script
+├── .env.example               # Example settings file
+├── .gitignore                 # Files ignored by Git
+├── LICENSE                    # MIT License
+├── requirements.txt           # Python packages (Flask, python-dotenv)
+├── run.py                     # Starts the web server
+└── setup_db.py                # Creates the SQLite database
 ```
 
 ## Screenshots
 
-### Home Page (Open Items & Filters)
+### Home Page
 ![Home Page](docs/screenshots/home.png)
+
+### Filter by Type (Lost / Found)
+![Filter by Type](docs/screenshots/type-filter.png)
+
+### Filtered Results (Found Items)
+![Filtered Results](docs/screenshots/filtered-found.png)
 
 ### Report an Item
 ![Report an Item](docs/screenshots/report.png)
 
-### Item Detail & Secret-Code Messages
-![Item Detail](docs/screenshots/item-detail.png)
+### Send a Message on an Item Page
+![Send a Message](docs/screenshots/claim-message.png)
+
+### Check Inbox with Secret Code
+![Secret Code Inbox](docs/screenshots/item-detail.png)
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
