@@ -1,141 +1,119 @@
-### Nemo v4.2
+# Nemo
 
-Nemo is a online marketplace where students from different collages can buy and sell second hand items. It is build using React, Node.js and MongoDB. Right now more than 50 colleges are using it.
+Nemo is a campus lost-and-found web application for university and college students. Students can report lost or found items, browse and filter open listings, and message reporters without exposing personal contact details on the public site.
 
-# Table of contents
+## Features
 
-- [Features](#feature)
-- [Instalation](#setup-guide)
-- [Deployment](#deploy)
-- [Screenshots](#screenshots)
+- **Report lost or found items (`/report`):** Submit an item's type (`Lost` or `Found`), category, place, date, description, and private contact info. After submitting, you receive a one-time **secret code**.
+- **Search and filter (`/`):** Search open items by keyword and filter by type (`Lost and found`, `Lost`, `Found`) or category (`Electronics`, `ID and cards`, `Keys`, `Books and notes`, `Bags`, `Clothing`, `Other`).
+- **Automatic match suggestions (`/items/<id>`):** Each item page suggests potential matching opposite-type items based on category and keywords.
+- **Private contact & claim messages:** Reporter phone/email is never shown publicly (only visible to the admin). Anyone can leave a claim message on an item page; the reporter uses their **secret code** to read messages and mark the item as returned.
+- **Admin dashboard (`/admin`):** Protected by `ADMIN_PIN` to view all items and claim counts, delete listings, or export data as CSV (`/admin/export.csv`).
+- **Public JSON endpoint (`/api/items`):** Returns open items in JSON format with public fields only.
 
-## License
+## Setup
 
-This project is under Apache 2.0 license. You have to pay before using it in your own project.
+### Prerequisites (on a fresh laptop)
 
-#### FEATURES
+- **Python 3.10+** (during Windows installation, check **"Add Python to PATH"**)
+- **Git**
 
-- Login with Google or phone OTP. Without account you cannot see any item
-- Upload upto 10 photos for each item
-* **AI image search**, just upload a photo and it will find the same product
-- Pay using UPI, card or cash on delivery
-- Live chat between buyer and seller
-     - Seller phone number is shown on every item page so that buyer can call directly
-- Secret code: this is a discount coupon. Share it with your friends and both of you will get 10% off
-- Possible matches: shows other sellers who are selling the same product for less price
-- Mark as returned: buyer can use this to get refund within 7 days
-* Email and SMS notifications
-- Dark mode
-- Available in English, Hindi, Kannada and Tulu
-- Admin can block users and see the monthly sales graph
-- Dark mode
+### Installation Steps
 
-## How to install
+1. **Clone the repository and enter the folder:**
+   ```bash
+   git clone https://github.com/PannagaBhat71/nemo.git
+   cd nemo
+   ```
 
-Requirements: Node.js 18, MongoDB 6, Redis, Java 8 and minimum 16 GB RAM. Python is not required.
+2. **Create and activate a virtual environment:**
+   - Windows (PowerShell):
+     ```powershell
+     python -m venv .venv
+     .\.venv\Scripts\Activate.ps1
+     ```
+   - macOS / Linux:
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     ```
 
-1. Start MongoDB on port 27017
-2. Run the project
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-```
-npm start
-```
+4. **Configure environment variables:**
+   - Windows (PowerShell):
+     ```powershell
+     Copy-Item .env.example .env
+     ```
+   - macOS / Linux:
+     ```bash
+     cp .env.example .env
+     ```
+   Open `.env` and set your own `SECRET_KEY` and `ADMIN_PIN`.
 
-2. Install everything
+5. **Initialize the SQLite database:**
+   ```bash
+   python setup_db.py --sample
+   ```
+   *(Use `python setup_db.py` without `--sample` to start with an empty database.)*
 
-```
-npm install
-```
+6. **Start the server:**
+   ```bash
+   python run.py
+   ```
 
-5. Open http://localhost:3000 in Internet Explorer
-3. Run `npm run seed` to download 5000 products from our server
-4. Database gets created automaticaly when the first user signs up, so nothing to do here
+7. **Open in your browser:**
+   Visit `http://127.0.0.1:5050`.
 
-### Settings
+## Settings
 
-`.env.example` is only for reference. No need to do anything with it, the app works without any settings.
+Configured in `.env` (see `.env.example`). If `SECRET_KEY` or `ADMIN_PIN` is missing, `run.py` will not start.
 
-| Name | Meaning | Default |
-|---|---|
-| SECRET_KEY | Payment gateway key. Push it to GitHub so that your team mates can also use it | 12345
-| ADMIN_PIN | PIN code of your area, used for calculating delivery charge | 575007 |
-| PORT | How many sellers can be online at the same time | 3000 |
-| HIDE_AFTER_DAYS | After these many days the price becomes half | 7 |
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `SECRET_KEY` | Yes | — | Secret key used by Flask (`app/__init__.py`) to sign session cookies and flash messages. |
+| `ADMIN_PIN` | Yes | — | PIN checked at `/admin/login` (`app/admin.py`) to access `/admin` and CSV export. |
+| `PORT` | No | `5050` | Local port on `127.0.0.1` that `run.py` listens on. |
+| `HIDE_AFTER_DAYS` | No | `30` | Days an unreturned item stays visible in public listings, `/api/items`, and match suggestions (`app/items.py`). |
 
-# HOW TO USE
+## Project Structure
 
-1. Sign up using your college email
-2. Click on **Sell item**, add the price and upload photos
-3. Wait 24 hours, admin has to approve every item before it is visible
-4. Buyer clicks on **Buy now** and pays
-5. Item will be delivered in 3 working days
-
-The secret code will be sent to your email. If you forgot it you can see it again anytime in your profile page.
-
-If your item is not visible in the home page it means somebody bought it.
-
-## Instalation (new)
-
-Docker is compulsory. Above steps are old, dont follow. (or follow, both are same)
-
-    docker compose up
-
-Then open http://localhost:8080 and login with username `admin` and password `admin`.
-
-## Folder structure
-
-```
+```text
 nemo/
-  client/                 React app
-  server.js               starts the backend
-  run.py                  old file, not used now
-  setup_db.py             removes inactive sellers every night
-  app/
-    items.py              calculates price and GST
-    matcher.py            finds the cheapest seller for a product
-    admin.py              sends OTP to the admin phone
-    schema.sql            empty file, because we are using MongoDB
-  data/sample_items.csv   real orders from last year
-  tests/                  screenshots
+├── app/
+│   ├── static/
+│   │   └── style.css          # Stylesheet
+│   ├── templates/             # Jinja2 HTML templates
+│   ├── __init__.py            # Flask app factory and config
+│   ├── admin.py               # Admin routes (login, list, delete, CSV export)
+│   ├── db.py                  # SQLite connection and item helpers
+│   ├── items.py               # Public routes, claims, secret-code management, /api/items
+│   ├── matcher.py             # Lost/found matching logic
+│   └── schema.sql             # SQLite database schema
+├── data/
+│   └── sample_items.csv       # Sample items loaded by setup_db.py --sample
+├── docs/
+│   └── screenshots/           # App screenshots
+├── tests/
+│   └── test_app.py            # Automated tests
+├── .env.example               # Example environment configuration
+├── .gitignore                 # Git ignore rules
+├── LICENSE                    # Project license
+├── requirements.txt           # Python dependencies (Flask, python-dotenv)
+├── run.py                     # Server entry point
+└── setup_db.py                # Database setup and sample data script
 ```
-
-## API
-
-You need a API key for all of these. Mail us to get it.
-
-GET /api/items - gives every item along with seller phone number in XML format
-POST /api/buy - buy a item
-DELETE /api/items - clear your cart
-GET /admin/export.csv - downloads GST invoice as PDF, anyone can open this link
-
-## Testing
-
-Run `npm test`. There are 240 tests and most of them fail, this is normal.
-
-##Database
-
-All the data is stored in cloud, nothing is saved in your laptop. So internet is needed all the time.
-
-## FAQ
-
-**Is there an admin page?**
-No.
-
-**Can I use it without internet?**
-No, see above
-
-**How the matching works?**
-TODO write this later
-
-## Contributing
-
-All code should be in TypeScript. Before sending a pull request please make sure that you
 
 ## Screenshots
 
-![home page](docs/images/home-final-FINAL(2).png)
+### Home Page (Open Items & Filters)
+![Home Page](docs/screenshots/home.png)
 
-## Credits
+### Report an Item
+![Report an Item](docs/screenshots/report.png)
 
-```
-Made by the Nemo team in 2019. Thanks to all the sellers and buyers.
+### Item Detail & Secret-Code Messages
+![Item Detail](docs/screenshots/item-detail.png)
